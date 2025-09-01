@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <!-- <script src="/socket.io/socket.io.js"></script> -->
+</head>
+<body>
+    <h2>Chat com rooms</h2>
+    <input type="text" id="sala" placeholder="Nome da sala">
+    <button onclick="entrarSala()">Entrar na sala</button>
+
+    <input type="text" id="msg" placeholder="Insira sua mensagem">
+    <button onclick="enviarMsg()">Enviar mensagem</button>
+
+    <ul id="chat"></ul>
+    <script>
+        const socket = io();
+        let salaAtual = null;
+
+        function entrarSala(){
+            salaAtual = document.getElementById('sala').value.trim();
+            if (!salaAtual) return alert('Digite o nome da sala!');
+            socket.emit('entrarSala', salaAtual);
+            adicionarMensagem(`Você entrou na sala ${salaAtual}`);
+        }
+
+        function enviarMsg(){
+            const msg = document.getElementById('msg').value.trim();
+            if (!msg) return;
+            socket.emit('mensagemSala', {sala: salaAtual, msg});
+            document.getElementById('msg').value = '';
+        }
+
+        function adicionarMensagem(msg){
+            const li = document.createElement('li');
+            li.textContent = msg;
+            document.getElementById('chat').appendChild(li);
+        }
+
+        socket.on('mensagem', (msg) => {
+            adicionarMensagem(msg);
+        });
+    </script>
+</body>
+</html>

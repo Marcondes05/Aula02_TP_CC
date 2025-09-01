@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+    <style>
+        body {
+            background: radial-gradient(circle at center, #0a0f1f, #000);
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #fff;
+        }
+
+        /* Card futurista */
+        #card {
+            background: rgba(15, 25, 40, 0.85);
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            border-radius: 20px;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.3),
+                inset 0 0 10px rgba(0, 255, 255, 0.2);
+            padding: 30px;
+            width: 320px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+        }
+
+        /* Cada métrica */
+        #card>div {
+            font-size: 1.4rem;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 12px;
+            background: rgba(0, 255, 255, 0.08);
+            box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.25);
+            text-shadow: 0 0 5px cyan, 0 0 15px cyan;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        /* Animação de hover futurista */
+        #card>div:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px cyan, 0 0 30px cyan;
+        }
+
+        /* Barra de combustível futurista */
+        #combustivel {
+            position: relative;
+            height: 25px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+            box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        /* Parte preenchida da barra */
+        #combustivel::after {
+            content: attr(data-value) "%";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.9rem;
+            color: #fff;
+            text-shadow: 0 0 5px black;
+        }
+
+        #combustivel .nivel {
+            height: 100%;
+            width: 100%;
+            transition: width 0.4s ease, background 0.4s ease;
+        }
+
+
+        /* Fonte digital */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+    </style>
+</head>
+
+<body>
+    <h1>Monitoramento dos sensores</h1>
+    <div id="card">
+        <div id="temperatura"></div>
+        <div id="umidade"></div>
+        <div id="velocidade"></div>
+        <div id="combustivel">
+            <div class="nivel"></div>
+        </div>
+    </div>
+    <script>
+        const socket = io();
+        const temperatura = document.getElementById('temperatura');
+        const umidade = document.getElementById('umidade');
+        const velocidade = document.getElementById('velocidade');
+        const combustivel = document.getElementById('combustivel');
+
+        socket.on('dadosSensor', (dados) => {
+            console.table(dados);
+            temperatura.innerHTML = `Temperatura: ${dados.temperatura}`;
+            umidade.innerHTML = `Umidade: ${dados.umidade}`;
+            velocidade.innerHTML = `Velocidade: ${dados.velocidade}`;
+            //combustivel.innerHTML = `Combustível: ${dados.combustivel}`;
+
+            const combustivel = document.getElementById("combustivel");
+            const nivel = combustivel.querySelector(".nivel");
+
+            // Limitar valor entre 0 e 100
+            valor = dados.combustivel;
+
+            combustivel.setAttribute("data-value", valor);
+
+            // Largura
+            nivel.style.width = valor + "%";
+
+            // Cor por faixa
+            if (valor >= 75) {
+                nivel.style.background = "linear-gradient(90deg, #00ff55, #009933)";
+            } else if (valor >= 50) {
+                nivel.style.background = "linear-gradient(90deg, #ffeb3b, #d4af00)";
+            } else if (valor >= 25) {
+                nivel.style.background = "linear-gradient(90deg, #ff9800, #e65100)";
+            } else {
+                nivel.style.background = "linear-gradient(90deg, #ff4444, #b71c1c)";
+            }
+
+        });
+
+    </script>
+</body>
+
+</html>
